@@ -266,14 +266,39 @@ def handle_booking(user_input):
         return prompt
 
     conversation["awaiting_slots"] = False
-    
+    slots = conversation["slots"]
+
+    # If the user only wants to check availability
+    if conversation["intent"] == "CHECK_AVAILABILITY":
+        available = check_availability(
+            slots["sport"],
+            slots["date"],
+            slots["time"],
+            slots["duration"]
+        )
+
+        reset_conversation()
+
+        if available:
+            return (
+                f"Good news! The {slots['sport']} court is available "
+                f"on {slots['date']} at {slots['time']} "
+                f"for {slots['duration']} minutes."
+            )
+
+        return (
+            f"Sorry, the {slots['sport']} court is unavailable "
+            f"at that time, or the requested time is invalid."
+        )
+
+    # Otherwise, continue with the normal booking process
     conversation["state"] = "AWAITING_CONFIRMATION"
 
-    slots = conversation['slots']
-    # all slots are filled so process booking
     return (
-        f"Perfect so you would like to book for {slots['sport']} on the {slots['date']} at {slots['time']} for {slots['duration']} minutes."
-        f"Do you confirm this is correct? (yes/no)"
+        f"Perfect, you would like to book {slots['sport']} "
+        f"on {slots['date']} at {slots['time']} "
+        f"for {slots['duration']} minutes. "
+        f"Do you confirm? (yes/no)"
     )
 
 
@@ -374,7 +399,10 @@ def chatbot_response(user_input):
         return handle_booking(text)
     
     if intent == "CHECK_AVAILABILITY":
-        return "I can help you check which courts are available."
+        reset_conversation()
+        conversation["state"] = "SLOTS_COLLECTION"
+        conversation["intent"] = "CHECK_AVAILABILITY"
+        return handle_booking(text)
 
     if intent == "CANCEL_BOOKING":
         return "I can help you cancel a reservation."
