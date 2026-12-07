@@ -1,4 +1,3 @@
-import nltk
 import json
 from nltk.tokenize import word_tokenize
 from sklearn.model_selection import train_test_split
@@ -8,7 +7,12 @@ from sklearn.metrics import classification_report, accuracy_score
 import re
 from datetime import datetime, timedelta
 from qa import answer_question
-
+from bookings import (
+    check_availability,
+    create_booking,
+    get_bookings,
+    cancel_booking
+)
 
 with open("./data/intents.json") as file:
     data = json.load(file)
@@ -262,6 +266,7 @@ def handle_booking(user_input):
         return prompt
 
     conversation["awaiting_slots"] = False
+    
     conversation["state"] = "AWAITING_CONFIRMATION"
 
     slots = conversation['slots']
@@ -323,6 +328,15 @@ def chatbot_response(user_input):
     if conversation["state"] == "AWAITING_CONFIRMATION":
         if lower_text == "yes": 
             slots = conversation["slots"].copy()
+            name = conversation["name"]
+            booking_id = create_booking(name,slots["sport"],slots["date"],slots["time"],slots["duration"])
+
+            if booking_id is None:
+                conversation["state"] = "SLOTS_COLLECTION"
+                conversation["slots"]["time"] = None
+                conversation["awaiting_slots"] = "time"
+                return (
+                "Sorry, that booking time is unavailable or invalid. What other time would you prefer?")
             reset_conversation()
             return (f"booking confirmed for {slots['sport']} on the {slots['date']} at {slots['time']}")
         elif lower_text == "no":
@@ -366,7 +380,21 @@ def chatbot_response(user_input):
         return "I can help you cancel a reservation."
 
     if intent == "VIEW_BOOKINGS":
-        return "I can help you view your existing bookings."
+        name = conversation["name"]
+        bookings = get_bookings(name)
+        if not bookings:
+            return "You have no bookings."
+
+        response = "Your bookings:\n\n"
+        for booking in bookings:
+            response += (
+                f"\nID: {booking['id']} | "
+                f"{booking['sport'].capitalize()} | "
+                f"{booking['start_time']} to "
+                f"{booking['end_time'][11:16]}"
+            )
+
+        return response
 
     if intent == "INFORMATIONS":
         return "What would you like to know about our sports centre?"
