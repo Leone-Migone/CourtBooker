@@ -213,6 +213,7 @@ conversation = {
     "intent": None,
     "awaiting_name": False,
     "awaiting_slots": False,
+    "selected_booking_id": None,
     "slots": {
         "sport": None,
         "date": None,
@@ -349,6 +350,57 @@ def chatbot_response(user_input):
 
     if conversation["state"] == "SLOTS_COLLECTION":
         return handle_booking(text)
+
+    if conversation["state"] == "AWAITING_CANCELLATION_ID":
+        try:
+            booking_id = int(text.strip())
+        except ValueError:
+            return "Please enter a valid booking ID (a number)."
+
+        name = conversation["name"]
+
+        # Check whether this booking belongs to the user
+        bookings = get_bookings(name)
+        selected_booking = next(
+            (booking for booking in bookings if booking["id"] == booking_id),
+            None
+        )
+
+        if selected_booking is None:
+            return "I couldn't find that booking. Please enter an ID from the list."
+
+        conversation["selected_booking"] = booking_id
+        conversation["state"] = "AWAITING_CANCELLATION_CONFIRMATION"
+
+        return (
+            f"Are you sure you want to cancel your "
+            f"{selected_booking['sport']} booking on "
+            f"{selected_booking['start_time']}? (yes/no)"
+        )
+
+    if conversation["state"] == "AWAITING_CANCELLATION_CONFIRMATION":
+        if text.lower().strip() == "yes":
+            booking_id = conversation["selected_booking"]
+            name = conversation["name"]
+    
+            success = cancel_booking(booking_id, name)
+    
+            reset_conversation()
+            conversation["selected_booking"] = None
+    
+            if success:
+                return "Your booking has been successfully cancelled."
+    
+            return "Sorry, I couldn't cancel that booking."
+    
+        elif text.lower().strip() == "no":
+            reset_conversation()
+            conversation["selected_booking"] = None
+            return "Cancellation aborted. Your booking is unchanged."
+    
+        else:
+            return "Please answer yes or no."
+    
     # handles booking confirmations
     if conversation["state"] == "AWAITING_CONFIRMATION":
         if lower_text == "yes": 
@@ -403,9 +455,32 @@ def chatbot_response(user_input):
         conversation["state"] = "SLOTS_COLLECTION"
         conversation["intent"] = "CHECK_AVAILABILITY"
         return handle_booking(text)
-
+    
     if intent == "CANCEL_BOOKING":
-        return "I can help you cancel a reservation."
+        name = conversation["name"]
+    
+        if not name:
+            return "I need your name before I can find your bookings."
+    
+        bookings = get_bookings(name)
+    
+        if not bookings:
+            return "You don't have any bookings to cancel."
+    
+        response = "Which booking would you like to cancel?\n\n"
+    
+        for booking in bookings:
+            response += (
+                f"ID: {booking['id']} | "
+                f"{booking['sport'].capitalize()} | "
+                f"{booking['start_time']} to "
+                f"{booking['end_time'][11:16]}\n"
+            )
+    
+        response += "\nPlease enter the booking ID."
+        conversation["state"] = "AWAITING_CANCELLATION_ID"
+    
+        return response
 
     if intent == "VIEW_BOOKINGS":
         name = conversation["name"]
