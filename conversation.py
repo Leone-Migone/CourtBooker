@@ -1,0 +1,306 @@
+import re
+from qa import answer_question
+from intent_classifier import predict_intent
+from slots_extraction import extract_slots
+from bookings import (
+    check_availability,
+    create_booking,
+    get_bookings,
+    cancel_booking
+)
+
+
+
+# conversation state to keep track of name
+conversation = {
+    "name": None,
+    "state": None,
+    "intent": None,
+    "awaiting_name": False,
+    "awaiting_slots": False,
+    "selected_booking_id": None,
+    "slots": {
+        "sport": None,
+        "date": None,
+        "time": None,
+        "duration": None
+    }
+} 
+
+
+prompts_for_slots = {
+    "sport": "Which sport would you like to play? We have tennis, badminton, and football.",
+    "date": "When would you like to book the court?",
+    "time": "What time would you like to book the court?",
+    "duration": "How long would you like to book the court for?"
+}
+
+# check for missing slots and return the first missing slot and its corresponding prompt to ask the user to input it
+def missing_slots_handler(slots):
+    for slot, q in prompts_for_slots.items():
+        if slots[slot] is None:
+            return slot,q
+    return None, None   
+
+# reset the conversation state
+def reset_conversation():
+    conversation["intent"] = None
+    conversation["state"] = None
+    conversation["awaiting_slots"] = False
+    conversation["slots"] = {
+        "sport": None,
+        "date": None,
+        "time": None,
+        "duration": None
+    }
+
+def handle_booking(user_input):
+    # extract slots from user input
+    extracted_slots = extract_slots(user_input)
+
+    # update only slots with value
+    for slot, value in extracted_slots.items():
+        if value is not None:
+            conversation["slots"][slot] = value
+    
+
+    # check for missing slots
+    missing_slot, prompt = missing_slots_handler(conversation["slots"])
+
+    if missing_slot:
+        conversation["awaiting_slots"] = True
+        return prompt
+
+    conversation["awaiting_slots"] = False
+    slots = conversation["slots"]
+
+    # If the user only wants to check availability
+    if conversation["intent"] == "CHECK_AVAILABILITY":
+        available = check_availability(
+            slots["sport"],
+            slots["date"],
+            slots["time"],
+            slots["duration"]
+        )
+
+        reset_conversation()
+
+        if available:
+            return (
+                f"Good news! The {slots['sport']} court is available "
+                f"on {slots['date']} at {slots['time']} "
+                f"for {slots['duration']} minutes."
+            )
+
+        return (
+            f"Sorry, the {slots['sport']} court is unavailable "
+            f"at that time, or the requested time is invalid."
+        )
+
+    # Otherwise, continue with the normal booking process
+    conversation["state"] = "AWAITING_CONFIRMATION"
+
+    return (
+        f"Perfect, you would like to book {slots['sport']} "
+        f"on {slots['date']} at {slots['time']} "
+        f"for {slots['duration']} minutes. "
+        f"Do you confirm? (yes/no)"
+    )
+
+
+def chatbot_response(user_input):
+    text = user_input.strip()
+    lower_text = text.lower()
+
+    # Handle greetings
+    if lower_text in ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"]:
+        if conversation["name"] is None:
+            conversation["awaiting_name"] = True
+            return "Hello! Welcome to the Sports Centre Booking System. What's your name?"
+
+        return f"Hello {conversation['name']}! How can I help you?"
+
+    #Handle name 
+    name_match = re.search(
+        r"\b(?:my name is|call me|i am|i'm|im)\s+([a-zA-Z]+)\b",
+        text,
+        re.IGNORECASE
+    )
+    
+    if name_match:
+        conversation["name"] = name_match.group(1).capitalize()
+        conversation["awaiting_name"] = False
+
+        return f"Nice to meet you, {conversation['name']}!"
+
+
+    #Recall the user's name
+    if lower_text in ["what is my name?", "what is my name",
+                      "what's my name?", "what's my name", "whats my name?"]:
+        if conversation["name"]:
+            return f"Your name is {conversation['name']}."
+        conversation["awaiting_name"] = True
+        return "I don't know your name yet. What should I call you?"
+    
+    #Handle answers to "What's your name?"
+    if conversation["awaiting_name"]:
+        if re.fullmatch(r"[a-zA-Z]+", text):
+            conversation["name"] = text.capitalize()
+            conversation["awaiting_name"] = False
+
+            return f"Nice to meet you, {conversation['name']}!"
+
+        return "Sorry, could you tell me just your first name?"
+
+
+    if conversation["state"] == "SLOTS_COLLECTION":
+        return handle_booking(text)
+
+    if conversation["state"] == "AWAITING_CANCELLATION_ID":
+        try:
+            booking_id = int(text.strip())
+        except ValueError:
+            return "Please enter a valid booking ID (a number)."
+
+        name = conversation["name"]
+
+        # Check whether this booking belongs to the user
+        bookings = get_bookings(name)
+        selected_booking = next(
+            (booking for booking in bookings if booking["id"] == booking_id),
+            None
+        )
+
+        if selected_booking is None:
+            return "I couldn't find that booking. Please enter an ID from the list."
+
+        conversation["selected_booking"] = booking_id
+        conversation["state"] = "AWAITING_CANCELLATION_CONFIRMATION"
+
+        return (
+            f"Are you sure you want to cancel your "
+            f"{selected_booking['sport']} booking on "
+            f"{selected_booking['start_time']}? (yes/no)"
+        )
+
+    if conversation["state"] == "AWAITING_CANCELLATION_CONFIRMATION":
+        if text.lower().strip() == "yes":
+            booking_id = conversation["selected_booking"]
+            name = conversation["name"]
+    
+            success = cancel_booking(booking_id, name)
+    
+            reset_conversation()
+            conversation["selected_booking"] = None
+    
+            if success:
+                return "Your booking has been successfully cancelled."
+    
+            return "Sorry, I couldn't cancel that booking."
+    
+        elif text.lower().strip() == "no":
+            reset_conversation()
+            conversation["selected_booking"] = None
+            return "Cancellation aborted. Your booking is unchanged."
+    
+        else:
+            return "Please answer yes or no."
+    
+    # handles booking confirmations
+    if conversation["state"] == "AWAITING_CONFIRMATION":
+        if lower_text == "yes": 
+            slots = conversation["slots"].copy()
+            name = conversation["name"]
+            booking_id = create_booking(name,slots["sport"],slots["date"],slots["time"],slots["duration"])
+
+            if booking_id is None:
+                conversation["state"] = "SLOTS_COLLECTION"
+                conversation["slots"]["time"] = None
+                conversation["awaiting_slots"] = "time"
+                return (
+                "Sorry, that booking time is unavailable or invalid. What other time would you prefer?")
+            reset_conversation()
+            return (f"booking confirmed for {slots['sport']} on the {slots['date']} at {slots['time']}")
+        elif lower_text == "no":
+            reset_conversation()
+            return("booking request cancelled. How can I help?")
+        return "Please answer with yes or no only. Do you want to confirm the booking?"
+
+    
+    #classify the intent of the user input
+    intent, confidence = predict_intent(text)
+    #print(f"DEBUG: Intent = {intent}, Confidence = {confidence:.3f}")
+
+    if intent == "HELP":
+        return (
+            "I can help you book sports courts, check availability, "
+            "cancel reservations, and view your bookings. "
+            "What would you like to do?"
+        )
+
+    if intent == "SMALL_TALK":
+        return "I'm doing well, thanks for asking! How can I help you?"
+    
+        
+    if intent == "BOOK_COURT":
+        reset_conversation()
+        conversation["state"] = "SLOTS_COLLECTION"
+        conversation["intent"] = "BOOK_COURT"
+        return handle_booking(text)
+    
+    if intent == "CHECK_AVAILABILITY":
+        reset_conversation()
+        conversation["state"] = "SLOTS_COLLECTION"
+        conversation["intent"] = "CHECK_AVAILABILITY"
+        return handle_booking(text)
+    
+    if intent == "CANCEL_BOOKING":
+        name = conversation["name"]
+    
+        if not name:
+            return "I need your name before I can find your bookings."
+    
+        bookings = get_bookings(name)
+    
+        if not bookings:
+            return "You don't have any bookings to cancel."
+    
+        response = "Which booking would you like to cancel?\n\n"
+    
+        for booking in bookings:
+            response += (
+                f"ID: {booking['id']} | "
+                f"{booking['sport'].capitalize()} | "
+                f"{booking['start_time']} to "
+                f"{booking['end_time'][11:16]}\n"
+            )
+    
+        response += "\nPlease enter the booking ID."
+        conversation["state"] = "AWAITING_CANCELLATION_ID"
+    
+        return response
+
+    if intent == "VIEW_BOOKINGS":
+        name = conversation["name"]
+        bookings = get_bookings(name)
+        if not bookings:
+            return "You have no bookings."
+
+        response = "Your bookings:\n\n"
+        for booking in bookings:
+            response += (
+                f"\nID: {booking['id']} | "
+                f"{booking['sport'].capitalize()} | "
+                f"{booking['start_time']} to "
+                f"{booking['end_time'][11:16]}"
+            )
+
+        return response
+
+    if intent == "INFORMATIONS" or intent is None:
+        answer = answer_question(user_input)
+
+        if answer is not None:
+         return answer
+     
+    return "Sorry, I didn't understand. Could you rephrase that?"
