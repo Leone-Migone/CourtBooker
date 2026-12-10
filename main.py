@@ -90,7 +90,7 @@ def predict_intent(text):
     predicted_intent = classifier.classes_[probabilities.argmax()]
 
     # if the confidence is below a certain threshold, return None and ask for more information
-    if confidence < 0.35:
+    if confidence < 0.30:
         return None, confidence
     
     return predicted_intent, confidence
@@ -436,14 +436,7 @@ def chatbot_response(user_input):
     if intent == "SMALL_TALK":
         return "I'm doing well, thanks for asking! How can I help you?"
     
-    
-    # try retrieving  answer from the QA dataset
-    answer = answer_question(user_input)
-    
-    if answer is not None:
-        return answer
-    # temps for other intents
-    
+        
     if intent == "BOOK_COURT":
         reset_conversation()
         conversation["state"] = "SLOTS_COLLECTION"
@@ -499,8 +492,11 @@ def chatbot_response(user_input):
 
         return response
 
-    if intent == "INFORMATIONS":
-        return "What would you like to know about our sports centre?"
+    if intent == "INFORMATIONS" or intent is None:
+        answer = answer_question(user_input)
+
+        if answer is not None:
+         return answer
 
     if intent == "HELP":
         return "I can help you book sports courts, check availability, cancel reservations, and view your bookings, What would you like to do?"
