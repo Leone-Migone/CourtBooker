@@ -97,6 +97,11 @@ def handle_booking(user_input):
             f"at that time, or the requested time is invalid."
         )
 
+    if conversation["name"] is None:
+        conversation["awaiting_name"] = True
+        conversation["state"] = "AWAITING_BOOKING_NAME"
+        return "Before I confirm your booking, what is your name?"
+
     # Otherwise, continue with the normal booking process
     conversation["state"] = "AWAITING_CONFIRMATION"
 
@@ -107,6 +112,26 @@ def handle_booking(user_input):
         f"Do you confirm? (yes/no)"
     )
 
+
+
+def handle_view_bookings():
+    name = conversation["name"]
+    bookings = get_bookings(name)
+
+    if not bookings:
+        return "You have no bookings."
+
+    response = "Your bookings:\n\n"
+
+    for booking in bookings:
+        response += (
+            f"ID: {booking['id']} | "
+            f"{booking['sport'].capitalize()} | "
+            f"{booking['start_time']} to "
+            f"{booking['end_time'][11:16]}\n"
+        )
+
+    return response
 
 def chatbot_response(user_input):
     text = user_input.strip()
@@ -147,7 +172,12 @@ def chatbot_response(user_input):
         if re.fullmatch(r"[a-zA-Z]+", text):
             conversation["name"] = text.capitalize()
             conversation["awaiting_name"] = False
-
+            #resume pending booking if the user was in the middle of a booking process
+            if conversation["state"] == "AWAITING_BOOKING_NAME":
+                return handle_booking("")
+            if conversation["state"] == "AWAITING_VIEW_NAME":
+                reset_conversation()
+                return handle_view_bookings()
             return f"Nice to meet you, {conversation['name']}!"
 
         return "Sorry, could you tell me just your first name?"
@@ -281,21 +311,11 @@ def chatbot_response(user_input):
         return response
 
     if intent == "VIEW_BOOKINGS":
-        name = conversation["name"]
-        bookings = get_bookings(name)
-        if not bookings:
-            return "You have no bookings."
-
-        response = "Your bookings:\n\n"
-        for booking in bookings:
-            response += (
-                f"\nID: {booking['id']} | "
-                f"{booking['sport'].capitalize()} | "
-                f"{booking['start_time']} to "
-                f"{booking['end_time'][11:16]}"
-            )
-
-        return response
+        if conversation["name"] is None:
+            conversation["awaiting_name"] = True
+            conversation["state"] = "AWAITING_VIEW_NAME"
+            return "What is your name so I can find your bookings?"
+        return handle_view_bookings()
 
     if intent == "INFORMATIONS" or intent is None:
         answer = answer_question(user_input)
