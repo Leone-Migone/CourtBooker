@@ -106,7 +106,7 @@ def handle_booking(user_input):
     conversation["state"] = "AWAITING_CONFIRMATION"
 
     return (
-        f"Perfect, you would like to book {slots['sport']} "
+        f"Perfect {conversation['name']}, you would like to book {slots['sport']} "
         f"on {slots['date']} at {slots['time']} "
         f"for {slots['duration']} minutes. "
         f"Do you confirm? (yes/no)"
@@ -119,7 +119,7 @@ def handle_view_bookings():
     bookings = get_bookings(name)
 
     if not bookings:
-        return "You have no bookings."
+        return personalised_response("you have no bookings.")
 
     response = "Your bookings:\n\n"
 
@@ -293,7 +293,7 @@ def chatbot_response(user_input):
         bookings = get_bookings(name)
     
         if not bookings:
-            return "You don't have any bookings to cancel."
+            return personalised_response("You don't have any bookings to cancel.")
     
         response = "Which booking would you like to cancel?\n\n"
     
@@ -324,3 +324,12 @@ def chatbot_response(user_input):
          return answer
      
     return "Sorry, I didn't understand. Could you rephrase that?"
+
+# add name to the response if provided
+def personalised_response(message):
+    name = conversation["name"]
+
+    if name:
+        return f"{name}, {message}"
+
+    return message
