@@ -14,8 +14,7 @@ lemmatizer = WordNetLemmatizer()
 
 def preprocess_text(text):
     tokens = word_tokenize(text.lower())
-    lemmatized_tokens = [lemmatizer.lemmatize(token) for token in tokens]
-    return " ".join(lemmatized_tokens)
+    return " ".join(tokens)
 
 
 with open("./data/intents.json") as file:
@@ -37,7 +36,7 @@ X_train, X_test, y_train, y_test = train_test_split(patterns, labels, test_size=
 
 # Create a CountVectorizer and TfidfTransformer to convert the text data into numerical features
 #not removing stop words as they might be important for the context of the patterns in report
-count_vectorizer = CountVectorizer(ngram_range=(1, 2), stop_words=None)  
+count_vectorizer = CountVectorizer(ngram_range=(1, 1), stop_words=None)  
 X_train_counts = count_vectorizer.fit_transform(X_train)
 
 tfidf_transformer = TfidfTransformer()
