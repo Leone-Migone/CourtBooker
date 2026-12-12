@@ -32,7 +32,7 @@ def extract_slots(text):
     today = datetime.now().date()
 
     #look for date in dd/mm/yyyy format
-    date_match = re.search(r"\b\d{2}/\d{2}/\d{4}\b", text)
+    date_match = re.search(r"\b\d{2}/\d{1,2}/\d{4}\b", text)
 
     if date_match:
         try:
