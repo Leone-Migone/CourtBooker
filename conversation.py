@@ -2,6 +2,7 @@ import re
 from qa import answer_question
 from intent_classifier import predict_intent
 from slots_extraction import extract_slots
+from datetime import datetime, timedelta, time as d_time
 from bookings import (
     check_availability,
     create_booking,
@@ -31,9 +32,9 @@ conversation = {
 prompts_for_slots = {
     "sport": "Which sport would you like to play? We have tennis, badminton, and football.",
     "date": "When would you like to book the court?"
-            "You can enter today, tomorrow, a specific date in dd/mm/yyyy format, or a weekday name.",
-    "time": "What time would you like to book the court?",
-    "duration": "How long would you like to book the court for?"
+            " You can enter today, tomorrow, a specific date in dd/mm/yyyy format, or a weekday name.",
+    "time": "What time would you like to book? We are open from 9am to 8pm.",
+    "duration": "Would you like to book for 1 hour or 2 hours?"
 }
 
 # check for missing slots and return the first missing slot and its corresponding prompt to ask the user to input it
@@ -76,6 +77,28 @@ def handle_booking(user_input):
 
     conversation["awaiting_slots"] = False
     slots = conversation["slots"]
+
+    # duration validation
+    if slots["duration"] not in (60, 120):
+        slots["duration"] = None
+        return "Bookings must be either 1 or 2 hours. Which would you prefer?"
+
+    start = datetime.fromisoformat(f"{slots['date']}T{slots['time']}")
+
+    end = start + timedelta(minutes=slots["duration"])
+    # check if the booking is in the past
+    if start <= datetime.now():
+        slots["date"] = None
+        slots["time"] = None
+        return "You cannot book a court in the past enter another date."
+
+    # check is when the center is not open and if it covers two days
+    if (end.date() != start.date() or start.time() < d_time(9, 0) or end.time() > d_time(20, 0)):
+        slots["time"] = None
+
+        return ("The sports centre is open from 9am to 8pm. Please choose another time that accommodates your booking duration.")
+        )
+
 
     # If the user only wants to check availability
     if conversation["intent"] == "CHECK_AVAILABILITY":
@@ -264,7 +287,7 @@ def chatbot_response(user_input):
             if booking_id is None:
                 conversation["state"] = "SLOTS_COLLECTION"
                 conversation["slots"]["time"] = None
-                conversation["awaiting_slots"] = "time"
+                conversation["awaiting_slots"] = True
                 return (
                 "Sorry, that booking time is unavailable or invalid. What other time would you prefer?")
             reset_conversation()

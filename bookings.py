@@ -1,6 +1,6 @@
 
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time as d_time
 from pathlib import Path
 
 
@@ -37,7 +37,7 @@ def validate_request(sport, date, time, duration):
     if sport not in SPORTS:
         return False
 
-    if not isinstance(duration, int) or duration <= 0:
+    if duration not in (60, 120):
         return False
 
     try:
@@ -47,11 +47,17 @@ def validate_request(sport, date, time, duration):
 
     if start <= datetime.now():
         return False
-
+        
     # Do not allow bookings extending into the next day
     if end.date() != start.date():
         return False
 
+    # Check if the booking is within operating hours 9 AM to 8 PM
+    if start.time() < d_time(9, 0):
+        return False
+
+    if end.time() > d_time(20, 0):
+        return False
     return True
 
 
