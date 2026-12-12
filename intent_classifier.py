@@ -3,7 +3,7 @@ from nltk.tokenize import word_tokenize
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
-from sklearn.metrics import classification_report, accuracy_score
+from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
 
 with open("./data/intents.json") as file:
     data = json.load(file)
@@ -24,7 +24,8 @@ for intent in data["intents"]:
 X_train, X_test, y_train, y_test = train_test_split(patterns, labels, test_size=0.24, random_state=42, stratify = labels)
 
 # Create a CountVectorizer and TfidfTransformer to convert the text data into numerical features
-count_vectorizer = CountVectorizer()
+#not removing stop words as they might be important for the context of the patterns in report
+count_vectorizer = CountVectorizer(ngram_range=(1, 2), stop_words=None)  
 X_train_counts = count_vectorizer.fit_transform(X_train)
 
 tfidf_transformer = TfidfTransformer()
@@ -43,6 +44,9 @@ def evaluate_model():
     print("Classification Report:")
     print(classification_report(y_test, predicted))
     print("Accuracy Score:", accuracy_score(y_test, predicted))
+    
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, predicted))
     # try some more trial patterns to see how the model performs
     trial_patterns = [ "I'd like to reserve a court for tomorrow evening.","Do you have anything free after 6", "I can't make my game anymore", "When's my next session", "What am I able to do here?" ]
     trial_vectors = count_vectorizer.transform(trial_patterns)
@@ -70,3 +74,6 @@ def predict_intent(text):
     
     return predicted_intent, confidence
 
+
+if __name__ == "__main__":
+    evaluate_model()
