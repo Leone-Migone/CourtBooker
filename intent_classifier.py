@@ -82,7 +82,7 @@ def predict_intent(text):
     predicted_intent = classifier.classes_[probabilities.argmax()]
 
     # if the confidence is below a certain threshold, return None and ask for more information
-    if confidence < 0.30:
+    if confidence < 0.27:
         return None, confidence
     
     return predicted_intent, confidence
