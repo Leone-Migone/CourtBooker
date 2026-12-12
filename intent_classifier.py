@@ -4,6 +4,19 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
 from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
+import nltk
+from nltk.stem import WordNetLemmatizer
+
+#nltk.download("wordnet")
+#nltk.download("omw-1.4")
+
+lemmatizer = WordNetLemmatizer()
+
+def preprocess_text(text):
+    tokens = word_tokenize(text.lower())
+    lemmatized_tokens = [lemmatizer.lemmatize(token) for token in tokens]
+    return " ".join(lemmatized_tokens)
+
 
 with open("./data/intents.json") as file:
     data = json.load(file)
@@ -14,8 +27,7 @@ labels = []
 # tokenize the patterns and store them along with their corresponding labels
 for intent in data["intents"]:
     for pattern in intent["patterns"]:
-        tokens = word_tokenize(pattern)
-        clean_pattern = " ".join(tokens)
+        clean_pattern = preprocess_text(pattern)
         patterns.append(clean_pattern)
         labels.append(intent["label"])
 
@@ -49,7 +61,7 @@ def evaluate_model():
     print(confusion_matrix(y_test, predicted))
     # try some more trial patterns to see how the model performs
     trial_patterns = [ "I'd like to reserve a court for tomorrow evening.","Do you have anything free after 6", "I can't make my game anymore", "When's my next session", "What am I able to do here?" ]
-    trial_vectors = count_vectorizer.transform(trial_patterns)
+    trial_vectors = count_vectorizer.transform([preprocess_text(pattern) for pattern in trial_patterns])
     trial_tfidf = tfidf_transformer.transform(trial_vectors)
     trial_predictions = classifier.predict(trial_tfidf)
     print("Trial Predictions:")
@@ -59,6 +71,8 @@ def evaluate_model():
 
 
 def predict_intent(text):
+    text = preprocess_text(text)
+
     count_vector = count_vectorizer.transform([text])
     tfidf = tfidf_transformer.transform(count_vector)
 
@@ -75,5 +89,7 @@ def predict_intent(text):
     return predicted_intent, confidence
 
 
+
 if __name__ == "__main__":
     evaluate_model()
+
