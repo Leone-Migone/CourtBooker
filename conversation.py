@@ -30,7 +30,8 @@ conversation = {
 
 prompts_for_slots = {
     "sport": "Which sport would you like to play? We have tennis, badminton, and football.",
-    "date": "When would you like to book the court?",
+    "date": "When would you like to book the court?"
+            "You can enter today, tomorrow, a specific date in dd/mm/yyyy format, or a weekday name.",
     "time": "What time would you like to book the court?",
     "duration": "How long would you like to book the court for?"
 }

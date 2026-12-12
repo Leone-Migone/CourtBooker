@@ -31,6 +31,21 @@ def extract_slots(text):
     #Extract date
     today = datetime.now().date()
 
+    #look for date in dd/mm/yyyy format
+    date_match = re.search(r"\b\d{2}/\d{2}/\d{4}\b", text)
+
+    if date_match:
+        try:
+            parsed_date = datetime.strptime(
+                date_match.group(), "%d/%m/%Y"
+            ).date()
+
+            slots["date"] = parsed_date.isoformat()
+
+        except ValueError:
+            slots["date"] = None
+
+    #tomorrow, today, or weekday names
     if re.search(r"\btomorrow\b", text):
         slots["date"] = (today + timedelta(days=1)).isoformat()
 
