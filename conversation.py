@@ -54,6 +54,8 @@ def reset_conversation():
         "time": None,
         "duration": None
     }
+    conversation["awaiting_name"] = False
+    conversation["selected_booking_id"] = None
 
 def handle_booking(user_input):
     # extract slots from user input
@@ -138,6 +140,13 @@ def chatbot_response(user_input):
     text = user_input.strip()
     lower_text = text.lower()
 
+    abort_words = ["cancel", "abort", "stop", "exit", "quit", "never mind", "forget it", "no thanks"]
+
+    if lower_text in abort_words:
+        if conversation["state"] is not None or conversation["awaiting_name"]:
+            reset_conversation()
+            return "Okay, I've cancelled the current operation. How can I help you?"
+            
     # Handle greetings
     if lower_text in ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"]:
         if conversation["name"] is None:
@@ -156,6 +165,14 @@ def chatbot_response(user_input):
     if name_match:
         conversation["name"] = name_match.group(1).capitalize()
         conversation["awaiting_name"] = False
+
+        #resume pending booking or view bookings process if the user was in the middle of a booking process
+        if conversation["state"] == "AWAITING_BOOKING_NAME":
+            return handle_booking("")
+
+        if conversation["state"] == "AWAITING_VIEW_NAME":
+            reset_conversation()
+            return handle_view_bookings()
 
         return f"Nice to meet you, {conversation['name']}!"
 
@@ -205,7 +222,7 @@ def chatbot_response(user_input):
         if selected_booking is None:
             return "I couldn't find that booking. Please enter an ID from the list."
 
-        conversation["selected_booking"] = booking_id
+        conversation["selected_booking_id"] = booking_id
         conversation["state"] = "AWAITING_CANCELLATION_CONFIRMATION"
 
         return (
@@ -216,13 +233,13 @@ def chatbot_response(user_input):
 
     if conversation["state"] == "AWAITING_CANCELLATION_CONFIRMATION":
         if text.lower().strip() == "yes":
-            booking_id = conversation["selected_booking"]
+            booking_id = conversation["selected_booking_id"]
             name = conversation["name"]
     
             success = cancel_booking(booking_id, name)
     
             reset_conversation()
-            conversation["selected_booking"] = None
+            conversation["selected_booking_id"] = None
     
             if success:
                 return "Your booking has been successfully cancelled."
@@ -231,7 +248,7 @@ def chatbot_response(user_input):
     
         elif text.lower().strip() == "no":
             reset_conversation()
-            conversation["selected_booking"] = None
+            conversation["selected_booking_id"] = None
             return "Cancellation aborted. Your booking is unchanged."
     
         else:
