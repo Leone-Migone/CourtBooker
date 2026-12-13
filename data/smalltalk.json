@@ -1,0 +1,80 @@
+[
+    {
+        "patterns": [
+            "How are you?",
+            "How are you doing?",
+            "How is your day going?",
+            "How is it going?",
+            "What's up?"
+        ],
+        "responses": [
+            "I'm doing well, thanks for asking!",
+            "I'm great! Ready to help you book a court.",
+            "All good here! Thanks for asking."
+        ]
+    },
+    {
+        "patterns": [
+            "Thank you",
+            "Thanks",
+            "Thanks for your help",
+            "Cheers",
+            "Thanks a lot"
+        ],
+        "responses": [
+            "You're welcome!",
+            "Happy to help!",
+            "No problem!"
+        ]
+    },
+    {
+        "patterns": [
+            "Who are you?",
+            "Are you a robot?",
+            "Are you human?",
+            "Are you a chatbot?",
+            "What are you?"
+        ],
+        "responses": [
+            "I'm a virtual assistant for the sports centre.",
+            "I'm a chatbot designed to help you manage your court bookings."
+        ]
+    },
+    {
+        "patterns": [
+            "Do you like sports?",
+            "What is your favourite sport?",
+            "Do you play tennis?",
+            "Do you play football?",
+            "Are you good at sports?"
+        ],
+        "responses": [
+            "I don't play sports myself, but I can help you book a court!",
+            "I don't have a favourite sport, but all our sports are great choices!"
+        ]
+    },
+    {
+        "patterns": [
+            "Good morning",
+            "Good afternoon",
+            "Good evening",
+            "Nice to meet you"
+        ],
+        "responses": [
+            "Hello! How can I help you today?",
+            "Nice to hear from you!"
+        ]
+    },
+    {
+        "patterns": [
+            "How is the weather?",
+            "Is it raining?",
+            "Is it sunny outside?",
+            "What's the weather like?"
+        ],
+        "responses": [
+            "Unfortunately, I don't have access to live weather information.",
+            "I can't check the weather, but I can help you book a court."
+        ]
+    }
+]
