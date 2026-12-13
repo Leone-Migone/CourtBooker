@@ -3,14 +3,9 @@ from nltk.tokenize import word_tokenize
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
-from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
 import nltk
-from nltk.stem import WordNetLemmatizer
-
 #nltk.download("wordnet")
 #nltk.download("omw-1.4")
-
-lemmatizer = WordNetLemmatizer()
 
 def preprocess_text(text):
     tokens = word_tokenize(text.lower())
@@ -45,27 +40,6 @@ X_train_tfidf = tfidf_transformer.fit_transform(X_train_counts)
 # Train a Multinomial Naive Bayes classifier
 classifier = MultinomialNB().fit(X_train_tfidf, y_train)
 
-# Transform the test data using the same vectorizer and transformer
-X_new_counts = count_vectorizer.transform(X_test)
-X_new_tfidf = tfidf_transformer.transform(X_new_counts)
-
-def evaluate_model():
-    # Make predictions on the test data
-    predicted = classifier.predict(X_new_tfidf)
-    print("Classification Report:")
-    print(classification_report(y_test, predicted))
-    print("Accuracy Score:", accuracy_score(y_test, predicted))
-    
-    print("Confusion Matrix:")
-    print(confusion_matrix(y_test, predicted))
-    # try some more trial patterns to see how the model performs
-    trial_patterns = [ "I'd like to reserve a court for tomorrow evening.","Do you have anything free after 6", "I can't make my game anymore", "When's my next session", "What am I able to do here?" ]
-    trial_vectors = count_vectorizer.transform([preprocess_text(pattern) for pattern in trial_patterns])
-    trial_tfidf = tfidf_transformer.transform(trial_vectors)
-    trial_predictions = classifier.predict(trial_tfidf)
-    print("Trial Predictions:")
-    for pattern, prediction in zip(trial_patterns, trial_predictions):
-        print(f"Pattern: {pattern} -> Predicted Intent: {prediction}")  
 
 
 
@@ -88,7 +62,4 @@ def predict_intent(text):
     return predicted_intent, confidence
 
 
-
-if __name__ == "__main__":
-    evaluate_model()
 
