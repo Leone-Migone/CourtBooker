@@ -97,7 +97,7 @@ def handle_booking(user_input):
         slots["time"] = None
 
         return ("The sports centre is open from 9am to 8pm. Please choose another time that accommodates your booking duration.")
-        )
+        
 
 
     # If the user only wants to check availability
