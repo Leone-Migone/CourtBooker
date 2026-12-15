@@ -1,0 +1,115 @@
+Question,Answer
+What are your opening hours?,The sports centre is open from 9 am to 8 pm.
+When is the sports centre open?,The sports centre is open from 9 am to 8 pm.
+What are your operating hours?,The sports centre is open from 9 am to 8 pm.
+What time are you open from and until?,The sports centre is open from 9 am to 8 pm.
+What time do you open?,The sports centre opens at 9 am.
+When does the centre open?,The sports centre opens at 9 am.
+What is your opening time?,The sports centre opens at 9 am.
+What time do you close?,The sports centre closes at 8 pm.
+When does the centre close?,The sports centre closes at 8 pm.
+What is your closing time?,The sports centre closes at 8 pm.
+Are you open on weekends?,The booking system uses the same opening hours of 9 am to 8 pm every day.
+Is the centre open on Sundays?,The booking system uses the same opening hours of 9 am to 8 pm every day.
+Are you open on Saturdays?,The booking system uses the same opening hours of 9 am to 8 pm every day.
+What sports are available?,"You can book facilities for tennis, badminton and football."
+What sports can I play?,"You can book facilities for tennis, badminton and football."
+What sports do you offer?,"You can book facilities for tennis, badminton and football."
+What sports facilities do you have?,"You can book facilities for tennis, badminton and football."
+Do you have tennis courts?,"Yes, the centre offers bookable tennis courts."
+Is there a tennis court at the centre?,"Yes, the centre offers bookable tennis courts."
+Do you have badminton courts?,"Yes, the centre offers bookable badminton courts."
+Is there a badminton court at the centre?,"Yes, the centre offers bookable badminton courts."
+Do you have football pitches?,"Yes, the centre offers bookable football facilities."
+Is there a football pitch at the centre?,"Yes, the centre offers bookable football facilities."
+Do you offer squash?,"Only tennis, badminton and football are supported by this booking system."
+Can I play basketball at the centre?,"Only tennis, badminton and football are supported by this booking system."
+Can I book a swimming pool?,"Only tennis, badminton and football are supported by this booking system."
+How long can I book a court for?,Bookings can last either 60 or 120 minutes.
+What booking durations are allowed?,Bookings can last either 60 or 120 minutes.
+How long are the sessions?,Bookings can last either 60 or 120 minutes.
+What is the maximum booking duration?,The maximum booking duration is two hours.
+What is the longest session allowed?,The maximum booking duration is two hours.
+What is the minimum booking duration?,The minimum booking duration is one hour.
+What is the shortest session allowed?,The minimum booking duration is one hour.
+Can I book for 90 minutes?,No. Bookings must be either one or two hours long.
+Are half-hour sessions allowed?,No. Bookings must be either one or two hours long.
+Can I reserve a court for three hours?,No. Bookings must be either one or two hours long.
+Can I book outside opening hours?,No. The entire session must fall between 9 am and 8 pm.
+Are late-night bookings allowed?,No. The entire session must fall between 9 am and 8 pm.
+Can a session finish after closing time?,No. The entire session must fall between 9 am and 8 pm.
+What is the latest time for a one-hour booking?,A one-hour session can start no later than 7 pm.
+When is the last one-hour session?,A one-hour session can start no later than 7 pm.
+What is the latest time for a two-hour booking?,A two-hour session can start no later than 6 pm.
+When is the last two-hour session?,A two-hour session can start no later than 6 pm.
+Can I make a booking in the past?,No. Reservations must be for future times.
+Can I reserve a court for yesterday?,No. Reservations must be for future times.
+What information is required to make a booking?,"You need to provide your name, sport, date, starting time and booking duration."
+What details do I need to reserve a court?,"You need to provide your name, sport, date, starting time and booking duration."
+What information should I provide for a reservation?,"You need to provide your name, sport, date, starting time and booking duration."
+What date format should I use?,"You can enter a date in DD/MM/YYYY format, today, tomorrow or a weekday name."
+How should I enter the date?,"You can enter a date in DD/MM/YYYY format, today, tomorrow or a weekday name."
+Can I use a weekday instead of a date?,"You can enter a date in DD/MM/YYYY format, today, tomorrow or a weekday name."
+What time format should I use?,You can enter times using 24-hour notation such as 17:00 or 12-hour notation such as 5 pm.
+How should I enter the starting time?,You can enter times using 24-hour notation such as 17:00 or 12-hour notation such as 5 pm.
+Do I need to provide my name?,Your name is used to associate reservations with you and retrieve your bookings.
+Why do you need my name?,Your name is used to associate reservations with you and retrieve your bookings.
+Do I need to confirm my reservation?,Your reservation is saved only after you confirm it and the booking checks succeed.
+When is a reservation confirmed?,Your reservation is saved only after you confirm it and the booking checks succeed.
+Will my bookings be saved?,Yes. Confirmed reservations are stored persistently in the booking database.
+Are reservations saved when I exit the chatbot?,Yes. Confirmed reservations are stored persistently in the booking database.
+What is a booking ID?,A booking ID is a unique number used to identify a specific reservation.
+What does the reservation ID mean?,A booking ID is a unique number used to identify a specific reservation.
+Is a cancellation permanent?,"Yes. Once a cancellation is confirmed and succeeds, the reservation is removed from the booking system."
+Will a cancelled booking be removed?,"Yes. Once a cancellation is confirmed and succeeds, the reservation is removed from the booking system."
+Can I change an existing booking?,"Direct booking amendments are not supported. You can check availability, cancel the existing reservation and create a new one."
+How do I reschedule a reservation?,"Direct booking amendments are not supported. You can check availability, cancel the existing reservation and create a new one."
+Can I move my booking to another date?,"Direct booking amendments are not supported. You can check availability, cancel the existing reservation and create a new one."
+Can two people reserve the same court at the same time?,No. The booking system checks for overlapping reservations for the same sport.
+Are overlapping reservations allowed?,No. The booking system checks for overlapping reservations for the same sport.
+Is there parking at the sports centre?,"Free visitor parking is available at the sports centre, subject to availability."
+Where can I park?,"Free visitor parking is available at the sports centre, subject to availability."
+Do you have a car park?,"Free visitor parking is available at the sports centre, subject to availability."
+Do you have changing rooms?,Changing rooms are available for visitors.
+Are there facilities to get changed?,Changing rooms are available for visitors.
+Are showers available?,Showers are available in the changing rooms.
+Can I shower after playing?,Showers are available in the changing rooms.
+Are there toilets at the venue?,Toilets are available at the sports centre.
+Do you have restrooms?,Toilets are available at the sports centre.
+Are there lockers?,Lockers are available in the changing rooms. Please keep valuables secure.
+Where can I store my belongings?,Lockers are available in the changing rooms. Please keep valuables secure.
+Can I hire equipment?,"Equipment hire can be requested at reception, subject to availability."
+Do you rent rackets?,"Equipment hire can be requested at reception, subject to availability."
+Can I borrow sports equipment?,"Equipment hire can be requested at reception, subject to availability."
+Do I need to bring my own racket?,You can bring your own equipment or ask reception about available equipment hire.
+Should I bring my own equipment?,You can bring your own equipment or ask reception about available equipment hire.
+What should I wear?,Wear suitable sports clothing and footwear appropriate for your chosen sport.
+Is there a dress code?,Wear suitable sports clothing and footwear appropriate for your chosen sport.
+What footwear should I bring?,Wear suitable sports clothing and footwear appropriate for your chosen sport.
+How early should I arrive?,Please aim to arrive 10 minutes before your booked session.
+When should I arrive before my session?,Please aim to arrive 10 minutes before your booked session.
+Is there drinking water?,Drinking water is available at the sports centre.
+Can I refill my water bottle?,Drinking water is available at the sports centre.
+Can I bring food onto the courts?,Please keep food off the playing surfaces. Water is permitted.
+Is eating allowed on the courts?,Please keep food off the playing surfaces. Water is permitted.
+Is smoking allowed?,Smoking is not permitted inside the sports centre.
+Can I smoke inside the sports centre?,Smoking is not permitted inside the sports centre.
+How much does a court cost?,The chatbot does not have current pricing information. Please ask reception for prices.
+What are the booking prices?,The chatbot does not have current pricing information. Please ask reception for prices.
+How much is a tennis session?,The chatbot does not have current pricing information. Please ask reception for prices.
+How do I pay for my booking?,Payments are not processed through this chatbot. Please contact reception for payment arrangements.
+Can I pay through the chatbot?,Payments are not processed through this chatbot. Please contact reception for payment arrangements.
+Do you accept online payments?,Payments are not processed through this chatbot. Please contact reception for payment arrangements.
+Is the sports centre wheelchair accessible?,Please contact reception to confirm accessibility arrangements for your chosen facility.
+Do you have accessible facilities?,Please contact reception to confirm accessibility arrangements for your chosen facility.
+Where is the sports centre located?,The chatbot does not have address or travel information for the sports centre.
+What is the venue address?,The chatbot does not have address or travel information for the sports centre.
+How do I get to the sports centre?,The chatbot does not have address or travel information for the sports centre.
+How can I contact reception?,Contact details are not available through this chatbot.
+What is your phone number?,Contact details are not available through this chatbot.
+What is your email address?,Contact details are not available through this chatbot.
+Do you offer coaching?,Coaching and lessons are not available through this booking system. Please ask reception about other services.
+Can I book a sports lesson?,Coaching and lessons are not available through this booking system. Please ask reception about other services.
+Are there personal trainers?,Coaching and lessons are not available through this booking system. Please ask reception about other services.
+What happens if I lose something?,Please report lost belongings to reception.
+Do you have a lost property service?,Please report lost belongings to reception.

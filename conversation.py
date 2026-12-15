@@ -1,7 +1,10 @@
 import re
+
+from matplotlib import text
 from qa import answer_question
 from intent_classifier import predict_intent
 from slots_extraction import extract_slots
+from smalltalk import handle_small_talk
 from datetime import datetime, timedelta, time as d_time
 from bookings import (
     check_availability,
@@ -180,13 +183,15 @@ def chatbot_response(user_input):
 
     #Handle name 
     name_match = re.search(
-        r"\b(?:my name is|call me|i am|i'm|im)\s+([a-zA-Z]+)\b",
+        r"\b(?:my name is|call me|i am|i'm|im)\s+"
+        r"([a-zA-Z]+(?:[ -][a-zA-Z]+)*)\s*[.!?]?$",
         text,
         re.IGNORECASE
     )
     
     if name_match:
-        conversation["name"] = name_match.group(1).capitalize()
+        # title instead of capitalize to handle names with hyphens or spaces
+        conversation["name"] = name_match.group(1).title()
         conversation["awaiting_name"] = False
 
         #resume pending booking or view bookings process if the user was in the middle of a booking process
@@ -208,11 +213,12 @@ def chatbot_response(user_input):
         conversation["awaiting_name"] = True
         return "I don't know your name yet. What should I call you?"
     
-    #Handle answers to "What's your name?"
+    #Handle answers to "Whats your name?"
     if conversation["awaiting_name"]:
-        if re.fullmatch(r"[a-zA-Z]+", text):
-            conversation["name"] = text.capitalize()
+        if re.fullmatch(r"[a-zA-Z]+(?:[ -][a-zA-Z]+)*", text):
+            conversation["name"] = text.title()
             conversation["awaiting_name"] = False
+
             #resume pending booking if the user was in the middle of a booking process
             if conversation["state"] == "AWAITING_BOOKING_NAME":
                 return handle_booking("")
@@ -221,7 +227,7 @@ def chatbot_response(user_input):
                 return handle_view_bookings()
             return f"Nice to meet you, {conversation['name']}!"
 
-        return "Sorry, could you tell me just your first name?"
+        return "Sorry, please enter your name using only letters, spaces, or hyphens. What should I call you?"
 
 
     if conversation["state"] == "SLOTS_COLLECTION":
@@ -297,7 +303,13 @@ def chatbot_response(user_input):
             return("booking request cancelled. How can I help?")
         return "Please answer with yes or no only. Do you want to confirm the booking?"
 
-    
+
+    # Check for highly relevant informational questions
+    answer = answer_question(text, threshold=0.85)
+
+    if answer is not None:
+        return answer
+
     #classify the intent of the user input
     intent, confidence = predict_intent(text)
     #print(f"DEBUG: Intent = {intent}, Confidence = {confidence:.3f}")
@@ -310,7 +322,12 @@ def chatbot_response(user_input):
         )
 
     if intent == "SMALL_TALK":
-        return "I'm doing well, thanks for asking! How can I help you?"
+        response = handle_small_talk(text)
+
+        if response is not None:
+            return response
+
+        return "Sorry, I didn't understand. Could you rephrase that?"
     
         
     if intent == "BOOK_COURT":
@@ -363,7 +380,13 @@ def chatbot_response(user_input):
 
         if answer is not None:
          return answer
-     
+
+    if intent is None:
+        response = handle_small_talk(text)
+
+        if response is not None:
+            return response
+
     return "Sorry, I didn't understand. Could you rephrase that?"
 
 # add name to the response if provided

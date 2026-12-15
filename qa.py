@@ -5,7 +5,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 #load qa dataset
 qa_data = {}
 
-with open("./data/COMP3074-CW1-Dataset.csv", encoding="utf-8-sig", newline="") as file:
+with open("./data/venue_qa.csv", encoding="utf-8-sig", newline="") as file:
     reader = csv.DictReader(file)
 
     for row in reader:
@@ -25,7 +25,7 @@ question_vectors = qa_vectorizer.fit_transform(questions)
 
 
 
-def answer_question(user_input):
+def answer_question(user_input, threshold=0.65):
     #transform using the vectorizer
     user_vector = qa_vectorizer.transform([user_input])
 
@@ -35,7 +35,7 @@ def answer_question(user_input):
     best_index = similarities.argmax()
     best_score = similarities[best_index]
 
-    if best_score < 0.65:
+    if best_score < threshold:
         return None
 
     matched_question = questions[best_index]
