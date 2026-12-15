@@ -135,7 +135,7 @@ def handle_booking(user_input):
     conversation["state"] = "AWAITING_CONFIRMATION"
 
     return (
-        f"Perfect {conversation['name']}, you would like to book {slots['sport']} "
+        f"Perfect {conversation['name']}! now i have all the details needed for your booking. \n You would like to book {slots['sport']} "
         f"on {slots['date']} at {slots['time']} "
         f"for {slots['duration']} minutes. "
         f"Do you confirm? (yes/no)"
@@ -162,6 +162,17 @@ def handle_view_bookings():
 
     return response
 
+
+def get_greeting():
+    hour = datetime.now().hour
+
+    if 5 <= hour < 12:
+        return "Good morning"
+    elif 12 <= hour < 18:
+        return "Good afternoon"
+    else:
+        return "Good evening"
+
 def chatbot_response(user_input):
     text = user_input.strip()
     lower_text = text.lower()
@@ -175,11 +186,12 @@ def chatbot_response(user_input):
             
     # Handle greetings
     if lower_text in ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"]:
+        greeting = get_greeting()
         if conversation["name"] is None:
             conversation["awaiting_name"] = True
-            return "Hello! Welcome to the Sports Centre Booking System. What's your name?"
+            return f"{greeting}! Welcome to the Sports Centre Booking System. What's your name?"
 
-        return f"Hello {conversation['name']}! How can I help you?"
+        return f"{greeting} {conversation['name']}! How can I help you?"
 
     #Handle name 
     name_match = re.search(
