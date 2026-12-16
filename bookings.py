@@ -62,8 +62,7 @@ def validate_request(sport, date, time, duration):
 
 
 def has_overlap(conn, sport, start, end):
-    # A booking overlaps if:
-    # existing_start < new_end AND existing_end > new_start
+    # check for overlapping bookings
     cursor = conn.execute("""
         SELECT 1 FROM bookings
         WHERE sport = ?

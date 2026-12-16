@@ -1,6 +1,4 @@
 import re
-
-from matplotlib import text
 from qa import answer_question
 from intent_classifier import predict_intent
 from slots_extraction import extract_slots
@@ -65,7 +63,7 @@ def handle_booking(user_input):
     # extract slots from user input
     extracted_slots = extract_slots(user_input)
 
-    # update only slots with value
+    # update only slots with new value
     for slot, value in extracted_slots.items():
         if value is not None:
             conversation["slots"][slot] = value
