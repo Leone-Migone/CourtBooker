@@ -78,7 +78,7 @@ predictions = classes[probabilities.argmax(axis=1)]
 # confidence scores are the maximum probabilities for each prediction
 confidences = probabilities.max(axis=1)
 
-# 
+# compare confidence thresholds using out of fold predictions
 thresholds = [0.0, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
 
 for threshold in thresholds:

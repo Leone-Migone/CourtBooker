@@ -4,8 +4,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
 import nltk
-#nltk.download("wordnet")
-#nltk.download("omw-1.4")
+
+# comment out after first run to avoid downloading every time, uncommented them for submission
+nltk.download("wordnet")
+nltk.download("omw-1.4")
 
 def preprocess_text(text):
     tokens = word_tokenize(text.lower())
@@ -25,12 +27,10 @@ for intent in data["intents"]:
         patterns.append(clean_pattern)
         labels.append(intent["label"])
 
-# mention not removing stop words as they might be important for the context of the patterns in report
 
 X_train, X_test, y_train, y_test = train_test_split(patterns, labels, test_size=0.24, random_state=42, stratify = labels)
 
 # Create a CountVectorizer and TfidfTransformer to convert the text data into numerical features
-#not removing stop words as they might be important for the context of the patterns in report
 count_vectorizer = CountVectorizer(ngram_range=(1, 1), stop_words=None)  
 X_train_counts = count_vectorizer.fit_transform(X_train)
 
@@ -55,7 +55,7 @@ def predict_intent(text):
     # get intent with highest probability 
     predicted_intent = classifier.classes_[probabilities.argmax()]
 
-    # if the confidence is below a certain threshold, return None and ask for more information
+    # reject predictions with low confidence
     if confidence < 0.27:
         return None, confidence
     

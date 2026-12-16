@@ -26,10 +26,10 @@ question_vectors = qa_vectorizer.fit_transform(questions)
 
 
 def answer_question(user_input, threshold=0.65):
-    #transform using the vectorizer
+
     user_vector = qa_vectorizer.transform([user_input])
 
-    #comparison with dataset questions
+    #comparison of in input with dataset questions
     similarities = cosine_similarity(user_vector, question_vectors)[0]
 
     best_index = similarities.argmax()
