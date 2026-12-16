@@ -1,8 +1,10 @@
 from conversation import chatbot_response
 
 def main():
-    print("Welcome to the Sports Centre Chatbot!")
-    print("Type 'exit' to quit.\n")
+    print("Welcome to CourtBooker, your Sports Centre assistant!")
+    print("I can help you book a court, check availability, view or cancel bookings,")
+    print("and answer questions about the centre.")
+    print("Type 'help' for available actions or 'exit' to quit.\n")
 
     while True:
         user_input = input("You: ").strip()
