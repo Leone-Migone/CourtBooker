@@ -32,7 +32,7 @@ def extract_slots(text):
     today = datetime.now().date()
 
     #look for date in dd/mm/yyyy format
-    date_match = re.search(r"\b\d{2}/\d{1,2}/\d{4}\b", text)
+    date_match = re.search(r"\b\d{1,2}/\d{1,2}/\d{4}\b", text)
 
     if date_match:
         try:
@@ -103,7 +103,7 @@ def extract_slots(text):
         text
     )
 
-    # if duration found convert it to minutes if neededand store in slots
+    # if duration found, convert it to minutes if needed, and store in slots
     if duration_match:
         amount_text = duration_match.group(1)
         unit = duration_match.group(2)

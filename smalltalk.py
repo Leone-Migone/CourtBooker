@@ -23,12 +23,13 @@ def handle_small_talk(text):
 
     similarities = cosine_similarity(user_vector, pattern_vectors)[0]
 
-    best_score = similarities.argmax()
+    bestscore_index = similarities.argmax()
 
-    if similarities[best_score] < 0.27:
+    if similarities[bestscore_index] < 0.3:
         return None
 
-    return random.choice(responses[best_score])
+    return random.choice(responses[bestscore_index])
+
 
 if __name__ == "__main__":
     while True:

@@ -7,6 +7,8 @@ from bookings import (
 )
 from datetime import date, timedelta
 
+# Manual test using the bookings database run separately from main.py
+
 tomorrow = (date.today() + timedelta(days=1)).isoformat()
 
 # Create a booking
